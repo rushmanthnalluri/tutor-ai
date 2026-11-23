@@ -3,7 +3,8 @@ from controller.authController import router as auth_router
 from database.mongodb import lifespan
 from core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
-
+from controller.geminiaiController import router as GeminiAIRouter
+from controller.init import *
 
 app = FastAPI(
     title="TutorAI Application",
@@ -19,6 +20,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(auth_router)
+app.include_router(GeminiAIRouter)
 
 
 @app.get("/home")
