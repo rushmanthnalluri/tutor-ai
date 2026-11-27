@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 
-from models.aiModel import AIModel
+from models.aiModel import AIModel, videoModel
 from service import geminiaiService as geminiai
 from service.jwtService import validateToken
 
@@ -25,3 +25,8 @@ async def image(payload: dict = Depends(validateToken),
 query: str = Form(...), language: str = Form("English"), image: Optional[UploadFile] = File(None)):
     data = SimpleNamespace(query=query, language=language)
     return await geminiai.generateResponseImage(data, image)
+
+
+@router.post("/video/generate")
+async def analyzeVideo(data: videoModel, payload: dict = Depends(validateToken)):
+    return await geminiai.generateVideoResponse(data)
