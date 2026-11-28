@@ -1,5 +1,9 @@
+import asyncio
+from functools import lru_cache
+
 from google import genai
 from google.genai import types
+from transformers import AutoTokenizer
 
 from core.config import settings
 
@@ -104,3 +108,42 @@ async def generateVideoResponse(data):
             "status": False,
             "message": str(e),
         }
+
+
+@lru_cache(maxsize=3)
+def get_tokenizer(modelName):
+    return AutoTokenizer.from_pretrained(modelName)
+
+
+def tokenizeText(text, modelName):
+    tokenizer = get_tokenizer(modelName)
+    encoded = tokenizer(text, add_special_tokens=False)
+    tokens = tokenizer.convert_ids_to_tokens(encoded["input_ids"])
+    return {
+        "tokenizer": modelName,
+        "tokens": tokens,
+        "token_ids": encoded["input_ids"],
+        "token_count": len(encoded["input_ids"]),
+    }
+
+
+async def analyzeTokenization(data):
+    try:
+        tokenizers = {
+            "BPE": "gpt2",
+            "WordPiece": "bert-base-multilingual-cased",
+            "SentencePiece": "google/mt5-small",
+        }
+        results = {}
+        for algorithm, modelName in tokenizers.items():
+            results[algorithm] = await asyncio.to_thread(
+                tokenizeText, data.query, modelName
+            )
+        return {
+            "status": True,
+            "language": data.language,
+            "query_text": data.query,
+            "results": results,
+        }
+    except Exception as e:
+        return {"status": False, "message": str(e)}
