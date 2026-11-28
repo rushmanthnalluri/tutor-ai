@@ -30,3 +30,7 @@ query: str = Form(...), language: str = Form("English"), image: Optional[UploadF
 @router.post("/video/generate")
 async def analyzeVideo(data: videoModel, payload: dict = Depends(validateToken)):
     return await geminiai.generateVideoResponse(data)
+
+@router.post("/tokenize")
+async def tokenize(data: AIModel, payload: dict = Depends(validateToken)):
+    return await geminiai.analyzeTokenization(data)
