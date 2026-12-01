@@ -1,4 +1,9 @@
+# Local MongoDB:
 mongodb_url=mongodb://localhost:27017
+
+# MongoDB Atlas: replace the local URL with your cluster's SRV URI.
+# URL-encode any special characters in the username or password.
+# mongodb_url=mongodb+srv://<username>:<password>@<cluster-host>/?retryWrites=true&w=majority
 mongodb_name=tutor_ai
 jwt_secret=replace-with-a-long-random-secret
 frontend_url=http://localhost:5173
