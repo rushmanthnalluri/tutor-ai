@@ -4,3 +4,6 @@ jwt_secret=replace-with-a-long-random-secret
 frontend_url=http://localhost:5173
 gemini_api_key=replace-with-your-gemini-api-key
 gemini_model=gemini-2.5-flash
+input_price_per_million=0.50
+output_price_per_million=1.50
+context_window=1000000
