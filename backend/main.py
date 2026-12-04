@@ -21,11 +21,12 @@ app.add_middleware(
 )
 app.include_router(auth_router)
 app.include_router(GeminiAIRouter)
+app.include_router(AutoregressiveRouter)
 
 
 @app.get("/home")
 async def home():
-    return {"message": "Hello, World!"}
+    return {"message": "Home Page!"}
 
 
 @app.get("/", tags=["Root"])

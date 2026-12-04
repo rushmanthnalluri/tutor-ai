@@ -8,6 +8,9 @@ class Config(BaseSettings):
     frontend_url: str
     gemini_api_key: str
     gemini_model: str
+    input_price_per_million: float 
+    output_price_per_million: float 
+    context_window: int 
 
     model_config = SettingsConfigDict(env_file=".env")
 
