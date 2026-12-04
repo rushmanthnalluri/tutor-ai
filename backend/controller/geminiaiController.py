@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends
+from types import SimpleNamespace
+from typing import Optional
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from models.aiModel import AIModel, videoModel
@@ -9,20 +12,25 @@ router = APIRouter(prefix="/gemini", tags=["Gemini AI Model"])
 
 
 @router.post("/ai")
-async def ai(data: AIModel, payload: dict = Depends(validateToken)):
-    return await geminiai.generateResponse(data)
+async def ai(data: AIModel, request: Request, payload: dict = Depends(validateToken)):
+    return await geminiai.generateResponse(data, request.app.state.db, payload)
 
 
 @router.post("/stream/ai")
 async def streamai(data: AIModel, payload: dict = Depends(validateToken)):
-    return StreamingResponse(geminiai.generateStreamResponse(data))
+    return StreamingResponse(
+        geminiai.generateStreamResponse(data),
+        media_type="text/plain",
+    )
 
-from fastapi import Form, UploadFile, File
-from typing import Optional
-from types import SimpleNamespace
+
 @router.post("/image")
-async def image(payload: dict = Depends(validateToken),
-query: str = Form(...), language: str = Form("English"), image: Optional[UploadFile] = File(None)):
+async def image(
+    payload: dict = Depends(validateToken),
+    query: str = Form(...),
+    language: str = Form("English"),
+    image: Optional[UploadFile] = File(None),
+):
     data = SimpleNamespace(query=query, language=language)
     return await geminiai.generateResponseImage(data, image)
 
@@ -34,3 +42,8 @@ async def analyzeVideo(data: videoModel, payload: dict = Depends(validateToken))
 @router.post("/tokenize")
 async def tokenize(data: AIModel, payload: dict = Depends(validateToken)):
     return await geminiai.analyzeTokenization(data)
+
+@router.get("/tokenEconomics", include_in_schema=False)
+@router.get("/tokeneconomics")
+async def tokenEconomics(request: Request, payload: dict = Depends(validateToken)):
+    return await geminiai.getTokenEconomics(request.app.state.db, payload)
