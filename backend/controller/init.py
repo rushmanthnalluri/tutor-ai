@@ -1,3 +1,4 @@
 from .authController import router as AuthRouter
 from .geminiaiController import router as GeminiAIRouter
 from .autoregressiveContoller import router as AutoregressiveRouter
+from .transformerController import router as TransformerRouter
