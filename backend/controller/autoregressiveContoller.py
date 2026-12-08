@@ -21,3 +21,7 @@ router = APIRouter(prefix="/autoregressive", tags=["Autoregressive"])
 @router.post("/predict")
 async def predict(data: AutoregressiveModel, payload:dict=Depends(validateToken)):
     return await autoregressive.analyzeAutoregressive(data)
+
+@router.post("/generateQKV")
+async def predict(data: AutoregressiveModel, payload:dict=Depends(validateToken)):
+    return await autoregressive.analyzeSelfAttention(data)
