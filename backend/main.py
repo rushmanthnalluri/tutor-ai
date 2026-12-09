@@ -23,6 +23,7 @@ app.include_router(auth_router)
 app.include_router(GeminiAIRouter)
 app.include_router(AutoregressiveRouter)
 app.include_router(TransformerRouter)
+app.include_router(embeddingRouter)
 
 
 @app.get("/home")

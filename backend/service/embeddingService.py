@@ -1,0 +1,49 @@
+import torch
+import asyncio
+from functools import lru_cache
+from sentence_transformers import SentenceTransformer
+
+
+@lru_cache(maxsize=1)
+def loadEmbeddingModel():
+    model = SentenceTransformer(
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+    return model
+
+def calculateSimilarity(data):
+    model = loadEmbeddingModel()
+
+    #Dense Embedding
+    vectorA = model.encode(data.text1, convert_to_tensor=True)
+    vectorB = model.encode(data.text2, convert_to_tensor=True)
+
+    #Similarity
+    similarity = torch.nn.functional.cosine_similarity(
+        vectorA.unsqueeze(0), vectorB.unsqueeze(0))
+    similarityScore = similarity.item()
+
+    return {
+        "status": True,
+        "text1": data.text1,
+        "text2": data.text2,
+        "dimension" : {
+            "vectorA": vectorA.shape[0],
+            "vectorB": vectorB.shape[0]
+        },
+        "similarityScore": round(similarityScore, 2),
+        "similarityPercentage": round(similarityScore * 100, 2),
+        "embedding":{
+            "vectorA": vectorA[:10].tolist(),
+            "vectorB": vectorB[:10].tolist()
+        }
+    }
+async def analyzeSimilarity(data):
+    try:
+        return await asyncio.to_thread(calculateSimilarity,data)
+    except Exception as e:
+        return{
+            "status":False,
+            "message":str(e)
+        }
+
