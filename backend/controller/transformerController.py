@@ -12,3 +12,10 @@ async def bertEncoder(
     _payload: dict = Depends(validateToken),
 ):
     return await transformer.analyzeBERTEncoder(data)
+
+@router.post("/t5")
+async def t5(
+    data: TransformerModel,
+    _payload: dict = Depends(validateToken),
+):
+    return await transformer.analyzeT5(data)

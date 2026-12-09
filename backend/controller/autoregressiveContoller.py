@@ -1,5 +1,3 @@
-#autoregressiveController.py
-
 from fastapi import APIRouter, Depends
 from models.autoregressiveModel import AutoregressiveModel
 import service.autoregressiveService as autoregressive

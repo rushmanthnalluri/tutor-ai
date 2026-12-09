@@ -2,6 +2,7 @@ import torch
 import asyncio
 from functools import lru_cache
 from transformers import AutoTokenizer, AutoModel
+from service import autoregressiveService as autoregressive
 
 @lru_cache(maxsize=1)
 def loadBERTModel():
@@ -71,4 +72,13 @@ async def analyzeBERTEncoder(data):
     try:
         return await asyncio.to_thread(analyzeBERT, data)
     except Exception as e:
-        return {"status": False, "message": str(e)}
+        return {"status": False,
+                 "message": str(e)
+                 }
+async def analyzeT5(data):
+    try:
+        return await asyncio.to_thread(autoregressive.T5, data)
+    except Exception as e:
+        return {"status": False,
+                 "message": str(e)
+                 }
