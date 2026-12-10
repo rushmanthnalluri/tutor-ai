@@ -47,3 +47,31 @@ async def analyzeSimilarity(data):
             "message":str(e)
         }
 
+async def storeVector(data, db):
+    try:
+        model = loadEmbeddingModel()
+
+        #Dense Embedding for book description
+        descriptionVector = model.encode(
+            data.description, convert_to_tensor=True
+        )
+
+        books_collection = db["books"]
+
+        bookData = {
+            "title": data.title,
+            "description": data.description,
+            "vector": descriptionVector.tolist(),
+            "vectorsize": descriptionVector.shape[0],
+            "modelname": "all-MiniLM-L6-v2"
+        }
+
+        await books_collection.insert_one(bookData)
+
+        return {
+            "status": True,
+            "message": "Book details has been stored in the database"
+        }
+    except Exception as e:
+        return {"status": False, "message": str(e)}    
+
