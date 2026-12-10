@@ -73,5 +73,49 @@ async def storeVector(data, db):
             "message": "Book details has been stored in the database"
         }
     except Exception as e:
-        return {"status": False, "message": str(e)}    
+        return {"status": False, "message": str(e)} 
+
+async def searchVector(data, db):
+    try:
+        model = loadEmbeddingModel()
+
+        # Generate query embedding
+        queryVector = model.encode(data.query, convert_to_tensor=True)
+
+        books_collection = db["books"]
+
+        # Retrieve all books from MongoDB
+        books = await books_collection.find().to_list(length=None)
+
+        results = []
+
+        # Calculate cosine similarity
+        for book in books:
+            descriptionVector = torch.tensor(book["vector"])
+
+            similarity = torch.nn.functional.cosine_similarity(
+                queryVector.unsqueeze(0),
+                descriptionVector.unsqueeze(0)
+            )
+
+            similarityScore = similarity.item()
+
+            results.append({
+                "title": book["title"],
+                "description": book["description"],
+                "similarityScore": round(similarityScore, 4)
+            })
+
+        # Sort by similarity
+        results.sort(key=lambda x: x["similarityScore"], reverse=True)
+
+        return {
+            "status": True,
+            "query": data.query,
+            "documentsCompared": len(books),
+            "results": results[:data.topK]
+        }
+
+    except Exception as e:
+        return {"status": False, "message": str(e)}       
 

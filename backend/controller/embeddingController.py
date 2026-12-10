@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Request
-from models.embeddingModel import VectorModel, VectorStoreModel
+from models.embeddingModel import VectorModel, VectorStoreModel, VectorSearchModel
 import service.embeddingService as vector
 from service.jwtService import validateToken
 
@@ -12,4 +12,8 @@ async def similarity(data: VectorModel, payload: dict=Depends(validateToken)):
 @router.post("/savevector")
 async def saveVector(data: VectorStoreModel, request: Request, payload: dict=Depends(validateToken)):
     return await vector.storeVector(data, request.app.state.db)
+
+@router.post("/searchvector")
+async def searchVector(data: VectorSearchModel, request: Request, payload: dict=Depends(validateToken)):
+    return await vector.searchVector(data, request.app.state.db)
 
