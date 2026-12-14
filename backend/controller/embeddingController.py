@@ -17,3 +17,6 @@ async def saveVector(data: VectorStoreModel, request: Request, payload: dict=Dep
 async def searchVector(data: VectorSearchModel, request: Request, payload: dict=Depends(validateToken)):
     return await vector.searchVector(data, request.app.state.db)
 
+@router.post("/tfidfsearch")
+async def tfidfSearch(data: VectorSearchModel, request: Request, payload: dict=Depends(validateToken)):
+    return await vector.tfidfSearch(data, request.app.state.db)

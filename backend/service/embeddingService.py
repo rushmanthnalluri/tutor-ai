@@ -2,6 +2,8 @@ import torch
 import asyncio
 from functools import lru_cache
 from sentence_transformers import SentenceTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 
 @lru_cache(maxsize=1)
@@ -117,5 +119,47 @@ async def searchVector(data, db):
         }
 
     except Exception as e:
-        return {"status": False, "message": str(e)}       
+        return {"status": False, "message": str(e)}    
+
+async def tfidfSearch(data, db):
+    try:
+
+        vectorizer = TfidfVectorizer()
+        
+        #Books Collection Object
+        books_collection = db["books"]
+
+        #Retrive all books from MongoDB
+        books = await books_collection.find().to_list(length=None)
+
+        #Description list
+        descriptions = [book["description"] for book in books]
+
+        #Sparse Embedding for books based on description
+        booksVector = vectorizer.fit_transform(descriptions)
+
+        #Query Vector (Sparse Emdedding)
+        queryVector = vectorizer.transform([data.query])
+
+        #Calculate Similarity Score
+        similarityScores = cosine_similarity(queryVector, booksVector)[0]
+
+        result = []
+        for index, book in enumerate(books):
+            result.append({
+                "title": book["title"],
+                "description": book["description"],
+                "similarityScore": round(similarityScores[index], 2)
+            })
+
+        result.sort(key=lambda x: x["similarityScore"], reverse=True)
+
+        return{
+            "status": True,
+            "query": data.query,
+            "documentsCompared": len(books),
+            "result": result[:data.topK]
+        }
+    except Exception as e:
+        return{"status": False, "message": str(e)}    
 
