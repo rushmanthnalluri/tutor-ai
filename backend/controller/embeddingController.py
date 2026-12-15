@@ -20,3 +20,7 @@ async def searchVector(data: VectorSearchModel, request: Request, payload: dict=
 @router.post("/tfidfsearch")
 async def tfidfSearch(data: VectorSearchModel, request: Request, payload: dict=Depends(validateToken)):
     return await vector.tfidfSearch(data, request.app.state.db)
+
+@router.post("/bm25search")
+async def bm25Search(data:VectorSearchModel, request: Request, payload: dict=Depends(validateToken)):
+    return await vector.searchBM25(data, request.app.state.db)

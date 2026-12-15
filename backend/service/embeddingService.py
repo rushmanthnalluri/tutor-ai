@@ -149,10 +149,10 @@ async def tfidfSearch(data, db):
             result.append({
                 "title": book["title"],
                 "description": book["description"],
-                "similarityScore": round(similarityScores[index], 2)
+                "rankingScore": round(similarityScores[index], 2)
             })
 
-        result.sort(key=lambda x: x["similarityScore"], reverse=True)
+        result.sort(key=lambda x: x["rankingScore"], reverse=True)
 
         return{
             "status": True,
@@ -163,3 +163,45 @@ async def tfidfSearch(data, db):
     except Exception as e:
         return{"status": False, "message": str(e)}    
 
+import re
+from rank_bm25 import BM25Okapi
+def tokenize(text):
+    # Tokenize the text using regex to extract words
+    return re.findall(r'\b\w+\b', text.lower())
+async def searchBM25(data, db):
+    try:
+        #Books Collection Object
+        books_collection = db["books"]
+
+        #Retrive all books from MongoDB
+        books = await books_collection.find().to_list(length=None)
+
+        tokenizeBooks = [tokenize(book["description"]) for book in books]
+
+        #Initialize BM25 model
+        bm25 = BM25Okapi(tokenizeBooks)
+
+        #Tokenize the query
+        tokenizeQuery = tokenize(data.query)
+
+        #Get scores for each document based on the query
+        scores = bm25.get_scores(tokenizeQuery)
+
+        result = []
+        for index, book in enumerate(books):
+            result.append({
+                "title": book["title"],
+                "description": book["description"],
+                "rankingScore": round(scores[index], 2)
+            })
+
+        result.sort(key=lambda x: x["rankingScore"], reverse=True)
+
+        return{
+            "status": True,
+            "query": data.query,
+            "documentsCompared": len(books),
+            "result": result[:data.topK]
+        }
+    except Exception as e:
+        return{"status": False, "message": str(e)}
