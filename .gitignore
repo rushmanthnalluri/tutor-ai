@@ -15,3 +15,6 @@ backend/venv/
 
 # Local editor settings
 .vscode/
+
+# Local vector index
+backend/chroma_db/

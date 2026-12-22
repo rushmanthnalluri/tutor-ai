@@ -26,7 +26,7 @@ def analyzeBERT(data):
         tokenEmbeddings = model.embeddings.word_embeddings(inputIds)
 
         #2. Positional Embeddings
-        positionalEmbeddinds = model.embeddings.position_embeddings(
+        positionalEmbeddings = model.embeddings.position_embeddings(
             positionIds)
 
         #3. Segment Embeddings
@@ -34,13 +34,12 @@ def analyzeBERT(data):
             inputs["token_type_ids"])
 
         #4. Combined Embeddings
-        cominedEmbeddings = model.embeddings.LayerNorm(
-            tokenEmbeddings + positionalEmbeddinds + segmentEmbeddings
+        combinedEmbeddings = model.embeddings.LayerNorm(
+            tokenEmbeddings + positionalEmbeddings + segmentEmbeddings
         )
 
         #5. BERT Encoder Output (Contextual Embeddings)
-        #outputs = model(**inputs)
-        outputs = model(inputIds)
+        outputs = model(**inputs)
 
         contextualEmbeddings = outputs.last_hidden_state
 
@@ -53,8 +52,9 @@ def analyzeBERT(data):
             "positionId": positionIds[0][i].item(),
             # "segmentId": inputIds["token_type_ids"][0][i].item(),
             "tokenEmbeddings": tokenEmbeddings[0][i][:5].tolist(),
-            "positionalEmbeddings": positionalEmbeddinds[0][i][:5].tolist(),
+            "positionalEmbeddings": positionalEmbeddings[0][i][:5].tolist(),
             "segmentEmbeddings": segmentEmbeddings[0][i][:5].tolist(),
+            "combinedEmbeddings": combinedEmbeddings[0][i][:5].tolist(),
             "contextualEmbeddings": contextualEmbeddings[0][i][:5].tolist()
         })
 

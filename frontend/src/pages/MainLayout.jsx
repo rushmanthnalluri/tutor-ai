@@ -1,7 +1,6 @@
 import {useEffect, useState} from "react";
 import {Link, NavLink, Outlet, useLocation, useNavigate} from "react-router-dom";
 import {
-    Bell,
     Bot,
     Circle,
     LayoutDashboard,
@@ -22,7 +21,8 @@ const MainLayout = () => {
     const location = useLocation();
     const [collapsed, setCollapsed] = useState(false);
     const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 760px)").matches);
-    const [mobileOpen, setMobileOpen] = useState(false);
+    const [openLocation, setOpenLocation] = useState(null);
+    const mobileOpen = openLocation === location;
     const sortedMenus = Array.isArray(menus)
         ? [...menus].sort((first, second) => (first.displayorder ?? 0) - (second.displayorder ?? 0))
         : [];
@@ -50,7 +50,7 @@ const MainLayout = () => {
         const mediaQuery = window.matchMedia("(max-width: 760px)");
         const handleBreakpointChange = (event) => {
             setIsMobile(event.matches);
-            setMobileOpen(false);
+            setOpenLocation(null);
         };
 
         mediaQuery.addEventListener("change", handleBreakpointChange);
@@ -58,15 +58,11 @@ const MainLayout = () => {
     }, []);
 
     useEffect(() => {
-        setMobileOpen(false);
-    }, [location.pathname]);
-
-    useEffect(() => {
         if (!mobileOpen) return undefined;
 
         const previousOverflow = document.body.style.overflow;
         const closeOnEscape = (event) => {
-            if (event.key === "Escape") setMobileOpen(false);
+            if (event.key === "Escape") setOpenLocation(null);
         };
 
         document.body.style.overflow = "hidden";
@@ -87,7 +83,7 @@ const MainLayout = () => {
     };
 
     const handleMenuToggle = () => {
-        if (isMobile) setMobileOpen((open) => !open);
+        if (isMobile) setOpenLocation(mobileOpen ? null : location);
         else setCollapsed((value) => !value);
     };
 
@@ -114,7 +110,7 @@ const MainLayout = () => {
                             end={menu.path === "/dashboard"}
                             title={collapsed && !isMobile ? menu.menu : undefined}
                             className={({isActive}) => `app-nav-link${isActive ? " is-active" : ""}`}
-                            onClick={() => isMobile && setMobileOpen(false)}
+                            onClick={() => isMobile && setOpenLocation(null)}
                         >
                             {(() => {
                                 const Icon = getMenuIcon(menu);
@@ -144,7 +140,7 @@ const MainLayout = () => {
                     aria-label="Close navigation"
                     aria-hidden={!mobileOpen}
                     tabIndex={mobileOpen ? 0 : -1}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => setOpenLocation(null)}
                 />
             )}
 

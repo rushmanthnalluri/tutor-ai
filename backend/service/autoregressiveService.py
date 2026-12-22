@@ -3,7 +3,9 @@ import asyncio
 import numpy
 from functools import lru_cache
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
-from transformers import T5Tokenizer, T5ForConditionalGeneration
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+
+
 @lru_cache(maxsize=1)
 def loadModel():
     tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
@@ -12,7 +14,7 @@ def loadModel():
     model.to("cpu")
     return tokenizer, model
 
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM, AutoModel
+
 @lru_cache(maxsize=1)
 def loadT5Model():
     tokenizer = AutoTokenizer.from_pretrained("google-t5/t5-small")

@@ -81,7 +81,7 @@ export async function callApiStream(endPoint, jsonData, jwtToken, onChunk, signa
     return response;
 }
 
-export function callApiDownload(reqMethod, endPoint, resHandler, progressHandler, jwtToken = "", isRetry = false)
+export function callApiDownload(reqMethod, endPoint, resHandler, progressHandler, jwtToken = "")
 {
     const URL = VITE_API_BASE_URL + endPoint;
     

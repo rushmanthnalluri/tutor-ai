@@ -1,6 +1,8 @@
 import torch
 import asyncio
+import re
 from functools import lru_cache
+from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -93,7 +95,10 @@ async def searchVector(data, db):
 
         # Calculate cosine similarity
         for book in books:
-            descriptionVector = torch.tensor(book["vector"])
+            vector = book.get("vector")
+            if not isinstance(vector, list) or len(vector) != queryVector.numel():
+                continue
+            descriptionVector = queryVector.new_tensor(vector)
 
             similarity = torch.nn.functional.cosine_similarity(
                 queryVector.unsqueeze(0),
@@ -103,8 +108,8 @@ async def searchVector(data, db):
             similarityScore = similarity.item()
 
             results.append({
-                "title": book["title"],
-                "description": book["description"],
+                "title": book.get("title", ""),
+                "description": book.get("description", ""),
                 "similarityScore": round(similarityScore, 4)
             })
 
@@ -114,23 +119,28 @@ async def searchVector(data, db):
         return {
             "status": True,
             "query": data.query,
-            "documentsCompared": len(books),
+            "documentsCompared": len(results),
             "results": results[:data.topK]
         }
 
     except Exception as e:
         return {"status": False, "message": str(e)}    
 
+async def _searchable_books(db, analyze):
+    books = await db["books"].find({}, {"title": 1, "description": 1}).to_list(length=None)
+    return [
+        book for book in books
+        if isinstance(book.get("description"), str) and analyze(book["description"])
+    ]
+
+
 async def tfidfSearch(data, db):
     try:
 
         vectorizer = TfidfVectorizer()
-        
-        #Books Collection Object
-        books_collection = db["books"]
-
-        #Retrive all books from MongoDB
-        books = await books_collection.find().to_list(length=None)
+        books = await _searchable_books(db, vectorizer.build_analyzer())
+        if not books:
+            return {"status": True, "query": data.query, "documentsCompared": 0, "result": []}
 
         #Description list
         descriptions = [book["description"] for book in books]
@@ -147,7 +157,7 @@ async def tfidfSearch(data, db):
         result = []
         for index, book in enumerate(books):
             result.append({
-                "title": book["title"],
+                "title": book.get("title", ""),
                 "description": book["description"],
                 "rankingScore": round(similarityScores[index], 2)
             })
@@ -163,18 +173,17 @@ async def tfidfSearch(data, db):
     except Exception as e:
         return{"status": False, "message": str(e)}    
 
-import re
-from rank_bm25 import BM25Okapi
+
 def tokenize(text):
     # Tokenize the text using regex to extract words
     return re.findall(r'\b\w+\b', text.lower())
+
+
 async def searchBM25(data, db):
     try:
-        #Books Collection Object
-        books_collection = db["books"]
-
-        #Retrive all books from MongoDB
-        books = await books_collection.find().to_list(length=None)
+        books = await _searchable_books(db, tokenize)
+        if not books:
+            return {"status": True, "query": data.query, "documentsCompared": 0, "result": []}
 
         tokenizeBooks = [tokenize(book["description"]) for book in books]
 
@@ -190,7 +199,7 @@ async def searchBM25(data, db):
         result = []
         for index, book in enumerate(books):
             result.append({
-                "title": book["title"],
+                "title": book.get("title", ""),
                 "description": book["description"],
                 "rankingScore": round(scores[index], 2)
             })

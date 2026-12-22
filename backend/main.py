@@ -1,10 +1,16 @@
 from fastapi import FastAPI
-from controller.authController import router as auth_router
+from controller.init import (
+    AuthRouter,
+    AutoregressiveRouter,
+    GeminiAIRouter,
+    TransformerRouter,
+    embeddingRouter,
+    ingestionRouter,
+)
 from database.mongodb import lifespan
 from core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
-from controller.geminiaiController import router as GeminiAIRouter
-from controller.init import *
+from database.chromadb import chromaBookCollection
 
 app = FastAPI(
     title="TutorAI Application",
@@ -12,6 +18,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.state.chromaBookCollection = chromaBookCollection
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url],
@@ -19,7 +26,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(auth_router)
+app.include_router(AuthRouter)
 app.include_router(GeminiAIRouter)
 app.include_router(AutoregressiveRouter)
 app.include_router(TransformerRouter)

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from core.config import settings
@@ -24,8 +24,15 @@ def generateToken(userid, role):
 def validateToken(
     credentials: HTTPAuthorizationCredentials = Depends(security),
 ):
-    return jwt.decode(
-        credentials.credentials,
-        settings.jwt_secret,
-        algorithms=["HS256"],
-    )
+    try:
+        return jwt.decode(
+            credentials.credentials,
+            settings.jwt_secret,
+            algorithms=["HS256"],
+        )
+    except jwt.InvalidTokenError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
